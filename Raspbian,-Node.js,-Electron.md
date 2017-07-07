@@ -19,6 +19,10 @@ $ sudo raspi-config
 ```
 メニューの「5. Internationalisation Options」の中にある。
 
+### コンソールモードに戻すとき
+
+`raspi-config` コマンドの「3. Boot Options」で「B1 Console」を選ぶ。
+
 ## Node.js & Npm (JavaScript環境)
 
 - https://nodejs.org/ja/
