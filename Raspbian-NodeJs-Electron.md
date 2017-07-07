@@ -1,0 +1,61 @@
+# Raspberry Piでblockly-for-ledを動かすまで
+
+- [sstea備忘録: Raspbian(2015-11-21)のLITE版と通常版の違い](http://sstea.blog.jp/raspi/raspbian_jessie.html)
+
+## PIXEL (ウィンドウ環境)
+
+Raspbian Liteの場合はウィンドウ環境をインストールする。
+
+- [[GUIDE] Raspbian Lite with PIXEL/LXDE/XFCE/MATE/i3 GUI](https://www.raspberrypi.org/forums/viewtopic.php?f=66&t=133691)
+  - ヘッドレスで動く状態になっていれば「Part 2 - Bring in the furniture」から始めたらよい。
+  - ほかのウィンドウ環境の例も載っているが，とりあえずPIXELでよいでしょう。
+  - オプション扱いの LXTerminal は入れた方がよいかも (デフォルトの UXTerm はフォント変えたりするのが面倒)。
+
+再起動するとウィンドウモードで立ち上がる。
+
+キーボード配列が正しく認識されないときは `raspi-config` コマンドで設定。
+```sh
+$ sudo raspi-config
+```
+メニューの「5. Internationalisation Options」の中にある。
+
+## Node.js & Npm (JavaScript環境)
+
+- https://nodejs.org/ja/
+
+ブラウザから取り外された，単体で動くJavaScript実行機械。
+Npm は Node.js のためのパッケージマネージャ。
+
+<!--
+hello.js:
+```js
+console.log('hello, world');
+```
+実行:
+```sh
+$ node hello.js
+hello, world
+```
+-->
+
+Lite版には Node.js & Npm がないので，入れましょう。
+```sh
+$ sudo apt-get install nodejs npm
+```
+
+ただし，apt-get でインストールされる Node.js, Npm はバージョンが古いので，以下を行う
+(古いままで動かないのかどうかは確かめていない)。
+
+- [Ubuntuに最新のNode.jsを難なくインストールする - Qiita](http://qiita.com/seibe/items/36cef7df85fe2cefa3ea)
+
+## Electron (JavaScriptアプリエンジン)
+
+
+
+## Git (バージョン管理システム)
+
+Lite版はGitがないので，入れましょう。
+```sh
+$ sudo apt-get install git
+```
+
