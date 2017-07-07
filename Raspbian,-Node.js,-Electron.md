@@ -71,6 +71,11 @@ $ sudo npm install -g electron --unsafe-perm=true --allow-root
 ```
 - 参考: [Installing globally on darwin fails with EACCESS #48](https://github.com/electron-userland/electron-prebuilt/issues/48)
 
+さらに，以下のライブラリをインストールしないと，実行時にエラーになる (`apt-get install chromium-browser`でもよいかも知れない)。
+```sh
+$ sudo apt-get install libnss3 libxss1
+```
+
 
 ## Git (バージョン管理システム)
 
