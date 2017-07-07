@@ -50,6 +50,22 @@ $ sudo apt-get install nodejs npm
 
 ## Electron (JavaScriptアプリエンジン)
 
+- https://electron.atom.io
+
+JavaScript + HTML + CSS でアプリケーションを制作するためのシステム。
+[Atom](https://atom.io) (エディタ) とかアプリ版Slackとかに使われている。
+
+仕組み的には
+Node.js + [Chromium](https://www.chromium.org/Home) (ブラウザ)。
+
+グローバルインストール (/usr/local へのインストール)
+をするためには sudo が必要で，かつ下記のオプションを付けないと失敗する。  
+5分くらいかかる & 進捗が表示されないので注意。
+
+```sh
+$ sudo npm install -g electron --unsafe-perm=true --allow-root
+```
+- 参考: [Installing globally on darwin fails with EACCESS #48](https://github.com/electron-userland/electron-prebuilt/issues/48)
 
 
 ## Git (バージョン管理システム)
@@ -58,4 +74,3 @@ Lite版はGitがないので，入れましょう。
 ```sh
 $ sudo apt-get install git
 ```
-
