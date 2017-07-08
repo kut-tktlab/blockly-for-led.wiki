@@ -2,6 +2,30 @@
 
 - [sstea備忘録: Raspbian(2015-11-21)のLITE版と通常版の違い](http://sstea.blog.jp/raspi/raspbian_jessie.html)
 
+## Git (バージョン管理システム)
+
+Raspbian LiteはGitがないので，入れましょう。
+```sh
+$ sudo apt-get install git
+```
+
+## serial-led-pi
+
+[serial-led-pi](https://github.com/kut-tktlab/serial-led-pi/) が動かないとどうにもならないので，
+動くかどうか試してみましょう。
+
+シリアルLEDテープをGPIO #18に接続してRaspberry Piを起動。
+
+```sh
+$ cd どこか適当な場所
+$ git clone https://github.com/kut-tktlab/serial-led-pi.git
+$ cd serial-led-pi
+$ make
+$ sudo ./sample.py
+```
+
+変な色が出力される場合は，音声出力と干渉している可能性が高い (下記の「Audio設定」を参照)。
+
 ## PIXEL (ウィンドウ環境)
 
 Raspbian Liteの場合はウィンドウ環境をインストールする。
@@ -85,10 +109,3 @@ $ sudo npm install -g electron --unsafe-perm=true --allow-root
 $ sudo apt-get install libnss3 libxss1
 ```
 
-
-## Git (バージョン管理システム)
-
-Lite版はGitがないので，入れましょう。
-```sh
-$ sudo apt-get install git
-```
