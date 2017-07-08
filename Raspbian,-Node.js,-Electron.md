@@ -19,9 +19,18 @@ $ sudo raspi-config
 ```
 メニューの「5. Internationalisation Options」の中にある。
 
-### コンソールモードに戻すとき
+### コンソール (非GUI) モードに戻すとき
 
-`raspi-config` コマンドの「3. Boot Options」で「B1 Console」を選ぶ。
+`raspi-config` コマンドの「3 Boot Options」で「B1 Console」を選ぶ。
+
+### Audio設定
+
+音声出力先が headphone jack になっていると，PWM装置の取り合いになって serial-led-pi が動かない。
+音声出力先を headphone jack 以外にする必要がある。
+
+`raspi-config` コマンドの「9 Advanced Options &gt; A8 Audio」で「2 Force HDMI」を選び，再起動する。
+
+- 参考: [Audio configuration - Raspberry Pi Documentation](https://www.raspberrypi.org/documentation/configuration/audio-config.md)
 
 ## Node.js & Npm (JavaScript環境)
 
