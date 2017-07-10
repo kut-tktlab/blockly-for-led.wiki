@@ -54,12 +54,6 @@ Raspbianの設定を変更するのに便利なツール。
 $ sudo raspi-config
 ```
 
-### コンソール (非GUI) モードにするとき
-
-LED制御の際の負荷を減らすため，非GUIモードにした方がよいかも知れない。
-
-`raspi-config` コマンドの「3 Boot Options」で「B1 Console」を選ぶ。
-
 ### Audio設定
 
 音声出力先が headphone jack になっていると，PWM装置の取り合いになって serial-led-pi が動かない。
@@ -68,6 +62,12 @@ LED制御の際の負荷を減らすため，非GUIモードにした方がよ�
 `raspi-config` コマンドの「9 Advanced Options &gt; A8 Audio」で「2 Force HDMI」を選び，再起動する。
 
 - 参考: [Audio configuration - Raspberry Pi Documentation](https://www.raspberrypi.org/documentation/configuration/audio-config.md)
+
+### コンソール (非GUI) モードにするとき
+
+LED制御の際の負荷を減らすため，非GUIモードにした方がよいかも知れない。
+
+`raspi-config` コマンドの「3 Boot Options」で「B1 Console」を選ぶ。
 
 ## Node.js & Npm (JavaScript環境)
 
