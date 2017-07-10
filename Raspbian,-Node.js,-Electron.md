@@ -45,7 +45,7 @@ $ sudo raspi-config
 メニューの「5. Internationalisation Options」の中にある。
 -->
 
-## raspi-config
+## raspi-config (OS設定ツール)
 
 Raspbianの設定を変更するのに便利なツール。
 下記のように起動し，カーソルキーでメニューを選択して操作。
