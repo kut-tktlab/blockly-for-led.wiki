@@ -123,3 +123,52 @@ $ sudo npm install -g electron --unsafe-perm=true --allow-root
 $ sudo apt-get install libnss3 libxss1
 ```
 -->
+
+## blockly-for-led
+
+### serial-led-pi ふたたび
+
+Blockly-for-led と通信するプログラムをビルドし，起動する。
+
+```sh
+$ cd どこか/serial-led-pi
+$ make clean bkyreceiver CFLAGS=-DDEBUG      # ビルド
+$ ./bkykeepfifo             # 名前付きパイプを作成しオープンし続ける
+$ sudo ./bkyreceiver &      # LED制御プログラムを起動
+```
+
+`bkyreceiver`のデフォルト使用GPIOは#18，LED数は12 (実際より多くても問題ない)。
+変更する場合は `bkyreceiver` のオプション引数で指定する。`./bkyreceiver -h` を実行すれば説明が出力される。
+
+`bkykeepfifo`は，所定の名前付きパイプが存在しなければ作成し，そのパイプをオープンし続ける
+(実際は，オープン状態を保つ子プロセスを起動し，すぐ復帰する)。
+起動された子プロセスは8時間ほどスリープした後，終了する。
+
+参考: [mkfifoコマンドって使ってますか? - Qiita](http://qiita.com/richmikan@github/items/bb660a58690ac01ec295)
+
+### サーバ起動
+
+```sh
+$ cd どこか
+$ git clone https://github.com/kut-tktlab/blockly-for-led.git
+$ cd blockly-for-led
+$ npm install               # socket.ioをインストール (1分程度かかる)
+$ node server.js            # サーバ起動
+```
+
+上記のように，サーバは以下の3プログラムに分かれているので注意。
+  - `bkykeepfifo` - 名前付きパイプを作成してオープン状態を保つ。
+  - `bkyreceiver` - server.jsから名前付きパイプ経由で色情報を受け取り，そのようにLEDを光らせる。
+  - `server.js` - クライアントにHTML/CSS/JSを提供する (HTTPサーバ) & 
+socket.ioを使ってクライアントからのプログラム実行要求を受け付ける。
+
+`bkykeepfifo` は二重に実行してもほとんど問題ない。
+
+`bkyreceiver`, `server.js` は二重に起動しないこと。
+同じコンピュータでこれらが複数動いている場合，おそらく動作がおかしくなる。
+
+### クライアントからサーバに接続
+
+適当なコンピュータでWebブラウザを起動し，`http://ラズパイのIPアドレス:8080/` を開く。
+
+Blockly画面が表示されればok。うまくいかない場合は，`server.js` の出力メッセージを確認すること。
