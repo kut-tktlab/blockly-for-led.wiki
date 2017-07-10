@@ -26,6 +26,7 @@ $ sudo ./sample.py
 
 変な色が出力される場合は，音声出力と干渉している可能性が高い (下記の「Audio設定」を参照)。
 
+<!--
 ## PIXEL (ウィンドウ環境)
 
 Raspbian Liteの場合はウィンドウ環境をインストールする。
@@ -42,8 +43,20 @@ Raspbian Liteの場合はウィンドウ環境をインストールする。
 $ sudo raspi-config
 ```
 メニューの「5. Internationalisation Options」の中にある。
+-->
 
-### コンソール (非GUI) モードに戻すとき
+## raspi-config
+
+Raspbianの設定を変更するのに便利なツール。
+下記のように起動し，カーソルキーでメニューを選択して操作。
+
+```sh
+$ sudo raspi-config
+```
+
+### コンソール (非GUI) モードにするとき
+
+LED制御の際の負荷を減らすため，非GUIモードにした方がよいかも知れない。
 
 `raspi-config` コマンドの「3 Boot Options」で「B1 Console」を選ぶ。
 
@@ -60,7 +73,7 @@ $ sudo raspi-config
 
 - https://nodejs.org/ja/
 
-ブラウザから取り外された，単体で動くJavaScript実行機械。
+Node.js は，ブラウザから取り外された，単体で動くJavaScript実行機械。
 Npm は Node.js のためのパッケージマネージャ。
 
 <!--
@@ -75,7 +88,7 @@ hello, world
 ```
 -->
 
-Lite版には Node.js & Npm がないので，入れましょう。
+Raspbian Liteには Node.js & Npm がないので，入れましょう。
 ```sh
 $ sudo apt-get install nodejs npm
 ```
@@ -85,6 +98,7 @@ $ sudo apt-get install nodejs npm
 
 - [Ubuntuに最新のNode.jsを難なくインストールする - Qiita](http://qiita.com/seibe/items/36cef7df85fe2cefa3ea)
 
+<!--
 ## Electron (JavaScriptアプリエンジン)
 
 - https://electron.atom.io
@@ -108,4 +122,4 @@ $ sudo npm install -g electron --unsafe-perm=true --allow-root
 ```sh
 $ sudo apt-get install libnss3 libxss1
 ```
-
+-->
