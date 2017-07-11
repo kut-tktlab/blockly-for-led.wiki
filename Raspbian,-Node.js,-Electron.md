@@ -137,7 +137,7 @@ $ sudo apt-get install libnss3 libxss1
 
 git clone する。
 `npm install` を実行して追加ライブラリをインストールする
-(Npm が package.json ファイルに書かれているライブラリをインストールする)。
+(package.json ファイルに書かれているライブラリがインストールされる)。
 
 ```sh
 $ cd どこか
