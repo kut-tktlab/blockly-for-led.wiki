@@ -189,7 +189,7 @@ Blockly画面が表示される。
 
 クライアントはブラウザウィンドウを閉じればよい。
 
-`server.js`, `bkyreceiver` は，フォアグラウンドプロセスにして Ctrl-C (SIGINT) で止める。`kill` で止めてもよい。
+`server.js`, `bkyreceiver` は，フォアグラウンドプロセスにして Ctrl-C (SIGINT) で止める。`kill`コマンドで止めてもよい。
 `bkykeepfifo` は放っておいてよい。
 
   - `bkyreceiver` 実行中は serial-led-pi の sample.py 等を実行しないこと。`bkyreceiver` の状態がおかしくなる可能性が高い。
