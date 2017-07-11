@@ -155,11 +155,14 @@ $ node server.js                         # サーバを起動
 ```
 
 上記のように，サーバは以下の3プログラムに分かれているので注意。
-  - `bkykeepfifo` - 名前付きパイプを作成してオープン状態を保つ (参考: [mkfifoコマンドって使ってますか? - Qiita](http://qiita.com/richmikan@github/items/bb660a58690ac01ec295))。
-  - `bkyreceiver` - server.jsから名前付きパイプ経由で色情報を受け取り，そのようにLEDを光らせる。
+  - `bkykeepfifo` - [名前付きパイプ](https://ja.wikipedia.org/wiki/名前付きパイプ)を作成してオープン状態を保つ。
+  - `bkyreceiver` - server.jsから名前付きパイプ経由で色情報を受け取り，LEDを光らせる。
   - `server.js` - クライアントにHTML/CSS/JSを提供する (HTTPサーバ) & 
 socket.ioを使ってクライアントからのプログラム実行要求を受け付ける。
 
+<!--
+ (参考: [mkfifoコマンドって使ってますか? - Qiita](http://qiita.com/richmikan@github/items/bb660a58690ac01ec295))。
+-->
 
 `bkyreceiver`のデフォルト使用GPIOは#18，LED数は12 (実LED数より多くても問題ない)。
 変更する場合は `bkyreceiver` のオプション引数で指定する。`./bkyreceiver -h` を実行すれば説明が出力される。
