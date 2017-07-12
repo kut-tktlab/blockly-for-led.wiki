@@ -26,14 +26,6 @@ $ sudo ./sample.py
 
 変な色が出力される場合は，音声出力と干渉している可能性が高い (下記の「Audio設定」を参照)。
 
-うまくいったら，以下の手順でBlockly-for-ledと接続するためのプログラムをビルドする。
-
-```sh
-$ make clean bkyreceiver CFLAGS=-DDEBUG
-```
-
-(本来は `make bkyreceiver` だけでよいのだが，ここでは一度 clean して DEBUG オプション付きでビルドし直している。
-DEBUGオプション付きでビルドすると mailbox.c や pwmfifo.c が診断メッセージを出力するようになる。)
 
 <!--
 ## PIXEL (ウィンドウ環境)
@@ -102,10 +94,16 @@ Raspbian Liteには Node.js & Npm がないので，入れましょう。
 $ sudo apt-get install nodejs npm
 ```
 
-ただし，apt-get でインストールされる Node.js, Npm はバージョンが古いので，以下を行う
-(古いままで動かないのかどうかは確かめていない)。
+ただし，apt-get でインストールされる Node.js, Npm (Raspbian Fullに入っているものも同様)
+はバージョンが古いので，以下を行う。
 
 - [Ubuntuに最新のNode.jsを難なくインストールする - Qiita](http://qiita.com/seibe/items/36cef7df85fe2cefa3ea)
+
+さらに，Node.js用アドオンをビルドするためのツール [node-gyp](https://github.com/nodejs/node-gyp/) をインストールする。
+
+```sh
+$ sudo npm install -g node-gyp
+```
 
 <!--
 ## Electron (JavaScriptアプリエンジン)
@@ -133,8 +131,24 @@ $ sudo apt-get install libnss3 libxss1
 ```
 -->
 
+## serial-led-pi + Node.js
+
+Node.jsからserial-led-piを使うためのアドオンをビルドする。
+
+```sh
+$ cd どこか/serial-led-pi
+$ node-gyp configure build
+```
+
+以下を実行すると動作確認できる。
+
+```sh
+$ sudo node addon-test.js        # LED 0番が1秒点灯
+```
+
 ## blockly-for-led
 
+### インストール
 git clone する。
 `npm install` を実行して追加ライブラリをインストールする
 (package.json ファイルに書かれているライブラリがインストールされる)。
@@ -149,33 +163,25 @@ $ npm install               # socket.ioをインストール (1分程度かか�
 ### サーバの起動
 
 ```sh
-$ ../serial-led-pi/bkykeepfifo           # 名前付きパイプを作成しオープンし続ける
-$ sudo ../serial-led-pi/bkyreceiver &    # LED制御プログラムを起動
-$ node server.js                         # サーバを起動
+$ sudo node server.js
 ```
 
-上記のように，サーバは以下の3プログラムに分かれているので注意。
-  - `bkykeepfifo` - [名前付きパイプ](https://ja.wikipedia.org/wiki/名前付きパイプ)を作成してオープン状態を保つ。
-  - `bkyreceiver` - server.jsから名前付きパイプ経由で色情報を受け取り，LEDを光らせる。
-  - `server.js` - クライアントにHTML/CSS/JSを提供する (HTTPサーバ) & 
-socket.ioを使ってクライアントからのプログラム実行要求を受け付ける。
+serial-led-pi のディレクトリが `../serial-led-pi/` に見える位置にないとエラーになる。
+その他，何か不都合があると異常終了するので，出力メッセージをよく見ること。
+
+`server.js` は以下の機能を持つ。
+  - クライアントにHTML / CSS / JSを提供するHTTPサーバ機能
+  - socket.ioを使ってクライアントからのプログラム実行要求を受け付ける機能
+  - serialledアドオンを呼び出してLEDを点灯させる機能
+
+`server.js`のデフォルト使用GPIOは#18，LED数は12 (実LED数より多くても問題ない)。
+変更したい場合はプログラム冒頭の定数を変更すること。
+
+終了したい場合は Ctrl-C キー (SIGINT) を押せばよい。`kill`コマンドで終了させてもよい。
 
 <!--
  (参考: [mkfifoコマンドって使ってますか? - Qiita](http://qiita.com/richmikan@github/items/bb660a58690ac01ec295))。
 -->
-
-`bkyreceiver`のデフォルト使用GPIOは#18，LED数は12 (実LED数より多くても問題ない)。
-変更する場合は `bkyreceiver` のオプション引数で指定する。`./bkyreceiver -h` を実行すれば説明が出力される。
-
-<!--
-`bkykeepfifo`は，所定の名前付きパイプが存在しなければ作成し，そのパイプをオープンし続ける
-(実際は，オープン状態を保つ子プロセスを起動し，すぐ復帰する)。
-起動された子プロセスは8時間ほどスリープした後，終了する。
--->
-
-何か不都合があると異常終了するので，出力メッセージをよく見ること。
-また，`bkyreceiver` や `server.js` は二重起動できないようになっており，以前起動したプロセスが残っていると異常終了する。
-(`bkykeepfifo` は一度実行すれば8時間ほどは再実行しなくてよいが，二重に実行しても実害はない。)
 
 ### クライアントの起動
 
@@ -187,12 +193,15 @@ Blockly画面が表示される。
 
   - うまくいかない場合は `server.js` の出力メッセージを確認すること。
   - 安全のため接続元IPアドレスを見て接続可否を決めている。`server.js` 内の `allowedAddress()` を参照。
+  - 右側にLEDシミュレータが表示される場合，socket.ioが正しくロードされていない。
+`node_modules/socket.io-client/` が存在しない場合，socket.ioのインストールがうまくいっていない。
 
-### 終了方法, その他
+### 補足
 
-クライアントはブラウザウィンドウを閉じればよい。
-
-`server.js`, `bkyreceiver` は，フォアグラウンドプロセスにして Ctrl-C (SIGINT) で止める。`kill`コマンドで止めてもよい。
-`bkykeepfifo` は放っておいてよい。
-
-  - `bkyreceiver` 実行中は serial-led-pi の sample.py 等を実行しないこと。`bkyreceiver` の状態がおかしくなる可能性が高い。
+  - 「Stop」ボタンを押してから実際に停止するまでに少し間が空くことがある。
+特に，「○ミリ秒待つ」の途中では停止しないので，「1000ミリ秒待つ」を使うプログラムは最長で約1秒待たされる。
+  - 「○ミリ秒待つ」は setTimeout を使って実装しており，待ち時間の長さはさほど正確ではないと考えた方がよい
+(おそらく0ミリ秒と書いても10ミリ秒と書いても同じ結果)。
+  - プログラム実行中にサーバが停止すると，クライアントは「実行中」状態から復帰しなくなる
+(サーバから「停止した」というメッセージが届かないと「実行中」状態のままになる)。
+この場合は，サーバを再起動し，クライアントで再読込を実行するとよい。
