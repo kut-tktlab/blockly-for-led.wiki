@@ -7,12 +7,12 @@ Raspberry Piに接続されたLEDテープを blockly-for-led で制御できる
 
 - [sstea備忘録: Raspbian(2015-11-21)のLITE版と通常版の違い](http://sstea.blog.jp/raspi/raspbian_jessie.html)
 
-Git, Node.js, npm が入っていないので入れます。
+Git, Node.js が入っていないので入れます。
 
 ```sh
 $ sudo apt-get update        # しばらく使っていなかったときに必要
 $ sudo apt-get install git
-$ sudo apt-get install nodejs npm
+$ sudo apt-get install nodejs
 ```
 
 ## Raspbianの設定 (raspi-config)
@@ -68,10 +68,15 @@ $ sudo raspi-config
 メニューの「5. Internationalisation Options」の中にある。
 -->
 
-## Node.js & npm のアップグレード
+## npm のインストール
 
-[Node.js](https://nodejs.org/ja/) は，ブラウザから取り外された，単体で動くJavaScript実行機械。
 [npm](https://www.npmjs.com/) は Node.js のためのパッケージマネージャ。
+[Node.js](https://nodejs.org/ja/) は，ブラウザから取り外された，単体で動くJavaScript実行機械。
+
+```sh
+$ sudo apt-get install npm
+$ rehash -r               # シェルのコマンドテーブルを更新
+```
 
 <!--
 hello.js:
@@ -85,10 +90,11 @@ hello, world
 ```
 -->
 
-Raspbianの Node.js, npm はバージョンが古いので，以下を行う。
+### Node.js & npm のアップグレード
+
+apt-getでインストールされる Node.js, npm はバージョンが古いので，以下を行う。
 
 ```sh
-$ sudo npm cache clean    # キャッシュを消去 (不要かも)
 $ sudo npm install -g n   # nコマンドをインストール
 $ rehash -r               # シェルのコマンドテーブルを更新
 $ sudo n stable           # node.jsを最新安定版に更新
