@@ -1,20 +1,43 @@
-# Raspberry Piでblockly-for-ledを動かすまで
+# Serial-led-piと接続する
+
+[serial-led-pi](https://github.com/kut-tktlab/serial-led-pi/) と接続して，
+Raspberry Piに接続されたLEDテープを blockly-for-led で制御できるようにします。
+
+## Raspbian Liteの場合の準備
 
 - [sstea備忘録: Raspbian(2015-11-21)のLITE版と通常版の違い](http://sstea.blog.jp/raspi/raspbian_jessie.html)
 
-## Git (バージョン管理システム)
+Git, Node.js, npm が入っていないので入れます。
 
-Raspbian LiteはGitがないので，入れましょう。
 ```sh
+$ sudo apt-get update        # しばらく使っていなかったときに必要
 $ sudo apt-get install git
+$ sudo apt-get install nodejs npm
 ```
 
-## serial-led-pi
+## Raspbianの設定 (raspi-config)
+
+(この設定は必要ないかも。念のための設定です。)
+
+`raspi-config` はRaspbianの設定を変更する便利ツール (設定ファイルを手で編集する手間を省く)。
+下記のように起動し，カーソルキーでメニューを選択して操作します。
+
+```sh
+$ sudo raspi-config
+```
+
+  - 「9 Advanced Options &gt; A8 Audio」で「2 Force HDMI」を選ぶ。
+    - 音声出力先が headphone jack になっていると，PWM装置の取り合いになって serial-led-pi が動かないため。
+    - 参考: [Audio configuration - Raspberry Pi Documentation](https://www.raspberrypi.org/documentation/configuration/audio-config.md)
+  - 「3 Boot Options」で「B1 Console」を選ぶ。
+    - ウィンドウシステムを止め，負荷を減らすため。
+
+## Serial-led-piの動作確認
 
 [serial-led-pi](https://github.com/kut-tktlab/serial-led-pi/) が動かないとどうにもならないので，
-動くかどうか試してみましょう。
+動くかどうか試します。
 
-シリアルLEDテープをGPIO #18に接続してRaspberry Piを起動。
+Raspberry Piをシャットダウンして電源を切り，シリアルLEDテープをGPIO #18に接続して再起動。
 
 ```sh
 $ cd どこか適当な場所
@@ -24,8 +47,7 @@ $ make
 $ sudo ./sample.py
 ```
 
-変な色が出力される場合は，音声出力と干渉している可能性が高い (下記の「Audio設定」を参照)。
-
+変な色が出力される場合は，音声出力と干渉している可能性が高い (上記の「Raspbianの設定 (raspi-config)」を参照)。
 
 <!--
 ## PIXEL (ウィンドウ環境)
@@ -46,36 +68,10 @@ $ sudo raspi-config
 メニューの「5. Internationalisation Options」の中にある。
 -->
 
-## raspi-config (OS設定ツール)
+## Node.js & npm のアップグレード
 
-Raspbianの設定を変更するのに便利なツール。
-下記のように起動し，カーソルキーでメニューを選択して操作。
-
-```sh
-$ sudo raspi-config
-```
-
-### Audio設定
-
-音声出力先が headphone jack になっていると，PWM装置の取り合いになって serial-led-pi が動かない。
-音声出力先を headphone jack 以外にする必要がある。
-
-`raspi-config` コマンドの「9 Advanced Options &gt; A8 Audio」で「2 Force HDMI」を選び，再起動する。
-
-- 参考: [Audio configuration - Raspberry Pi Documentation](https://www.raspberrypi.org/documentation/configuration/audio-config.md)
-
-### コンソール (非GUI) モードにするとき
-
-LED制御の際の負荷を減らすため，非GUIモードにした方がよいかも知れない。
-
-`raspi-config` コマンドの「3 Boot Options」で「B1 Console」を選び，再起動する。
-
-## Node.js & Npm (JavaScript環境)
-
-- https://nodejs.org/ja/
-
-Node.js は，ブラウザから取り外された，単体で動くJavaScript実行機械。
-Npm は Node.js のためのパッケージマネージャ。
+[Node.js](https://nodejs.org/ja/) は，ブラウザから取り外された，単体で動くJavaScript実行機械。
+[npm](https://www.npmjs.com/) は Node.js のためのパッケージマネージャ。
 
 <!--
 hello.js:
@@ -89,20 +85,29 @@ hello, world
 ```
 -->
 
-Raspbian Liteには Node.js & Npm がないので，入れましょう。
+Raspbianの Node.js, npm はバージョンが古いので，以下を行う。
+
 ```sh
-$ sudo apt-get install nodejs npm
+$ sudo npm cache clean    # キャッシュを消去 (不要かも)
+$ sudo npm install -g n   # nコマンドをインストール
+$ rehash -r               # シェルのコマンドテーブルを更新
+$ sudo n stable           # node.jsを最新安定版に更新
+$ sudo npm update -g npm  # npm自身を更新
+$ rehash -r
+$ node -v                 # バージョン確認
+$ npm -v                  # バージョン確認
 ```
 
-ただし，apt-get でインストールされる Node.js, Npm (Raspbian Fullに入っているものも同様)
-はバージョンが古いので，以下を行う。
+- 参考: [Ubuntuに最新のNode.jsを難なくインストールする - Qiita](http://qiita.com/seibe/items/36cef7df85fe2cefa3ea)
 
-- [Ubuntuに最新のNode.jsを難なくインストールする - Qiita](http://qiita.com/seibe/items/36cef7df85fe2cefa3ea)
+## node-gyp のインストール
 
-さらに，Node.js用アドオンをビルドするためのツール [node-gyp](https://github.com/nodejs/node-gyp/) をインストールする。
+[node-gyp](https://github.com/nodejs/node-gyp/) はNode.js用アドオンをビルドするためのツール
+([GYP](https://gyp.gsrc.io) は Generate Your Projects の略らしい)。
 
 ```sh
 $ sudo npm install -g node-gyp
+$ rehash -r
 ```
 
 <!--
@@ -131,25 +136,19 @@ $ sudo apt-get install libnss3 libxss1
 ```
 -->
 
-## serial-led-pi + Node.js
+## Serial-led-pi の Node.js アドオンのビルド
 
-Node.jsからserial-led-piを使うためのアドオンをビルドする。
+Serial-led-piをNode.jsから呼び出せるよう，アドオンを作る。
 
 ```sh
 $ cd どこか/serial-led-pi
 $ node-gyp configure build
+$ sudo node addon-test.js        # 動作確認 (LED 0番が1秒点灯)
 ```
 
-以下を実行すると動作確認できる。
+## Blockly-for-led のインストール
 
-```sh
-$ sudo node addon-test.js        # LED 0番が1秒点灯
-```
-
-## blockly-for-led
-
-### インストール
-git clone する。
+git clone した後，
 `npm install` を実行して追加ライブラリをインストールする
 (package.json ファイルに書かれているライブラリがインストールされる)。
 
@@ -160,13 +159,13 @@ $ cd blockly-for-led
 $ npm install               # socket.ioをインストール (1分程度かかる)
 ```
 
-### サーバの起動
+## サーバの起動
 
 ```sh
 $ sudo node server.js
 ```
 
-serial-led-pi のディレクトリが `../serial-led-pi/` に見える位置にないとエラーになる。
+Serial-led-pi のディレクトリが `../serial-led-pi/` に見える位置にないとエラーになる。
 その他，何か不都合があると異常終了するので，出力メッセージをよく見ること。
 
 `server.js` は以下の機能を持つ。
@@ -183,7 +182,7 @@ serial-led-pi のディレクトリが `../serial-led-pi/` に見える位置に
  (参考: [mkfifoコマンドって使ってますか? - Qiita](http://qiita.com/richmikan@github/items/bb660a58690ac01ec295))。
 -->
 
-### クライアントの起動
+## クライアントの起動
 
 適当なコンピュータでWebブラウザを起動し，`http://ラズパイのアドレス:8080/` を開く
 (LAN内にラズパイが1台だけなら `http://raspberrypi.local:8080/` でもよい)。
@@ -194,14 +193,16 @@ Blockly画面が表示される。
   - うまくいかない場合は `server.js` の出力メッセージを確認すること。
   - 安全のため接続元IPアドレスを見て接続可否を決めている。`server.js` 内の `allowedAddress()` を参照。
   - 右側にLEDシミュレータが表示される場合，socket.ioが正しくロードされていない。
-`node_modules/socket.io-client/` が存在しない場合，socket.ioのインストールがうまくいっていない。
+    - `node_modules/socket.io-client/` が存在するか確認すること。ない場合，socket.ioのインストールがうまくいっていない。
 
 ### 補足
 
   - 「Stop」ボタンを押してから実際に停止するまでに少し間が空くことがある。
-特に，「○ミリ秒待つ」の途中では停止しないので，「1000ミリ秒待つ」を使うプログラムは最長で約1秒待たされる。
-  - 「○ミリ秒待つ」は setTimeout を使って実装しており，待ち時間の長さはさほど正確ではないと考えた方がよい
-(おそらく0ミリ秒と書いても10ミリ秒と書いても同じ結果)。
+特に，「○ミリ秒待つ」の途中では停止しないので，例えば「1000ミリ秒待つ」を使うプログラムは最長で約1秒待たされる。
   - プログラム実行中にサーバが停止すると，クライアントは「実行中」状態から復帰しなくなる
 (サーバから「停止した」というメッセージが届かないと「実行中」状態のままになる)。
 この場合は，サーバを再起動し，クライアントで再読込を実行するとよい。
+<!--
+  - 「○ミリ秒待つ」は setTimeout を使って実装しており，待ち時間の長さはさほど正確ではないと考えた方がよい
+(おそらく0ミリ秒と書いても10ミリ秒と書いても同じ結果)。
+-->
