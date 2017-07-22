@@ -79,7 +79,7 @@ $ sudo raspi-config
 
 ```sh
 $ sudo apt-get install npm
-$ rehash -r               # シェルのコマンドテーブルを更新
+$ hash -r                 # シェルのコマンドテーブルを更新
 ```
 
 <!--
@@ -100,10 +100,10 @@ apt-getでインストールされる Node.js, npm はバージョンが古い�
 
 ```sh
 $ sudo npm install -g n   # nコマンドをインストール
-$ rehash -r               # シェルのコマンドテーブルを更新
+$ hash -r                 # シェルのコマンドテーブルを更新
 $ sudo n stable           # node.jsを最新安定版に更新
 $ sudo npm update -g npm  # npm自身を更新
-$ rehash -r
+$ hash -r
 $ node -v                 # バージョン確認
 $ npm -v                  # バージョン確認
 ```
@@ -117,7 +117,7 @@ $ npm -v                  # バージョン確認
 
 ```sh
 $ sudo npm install -g node-gyp
-$ rehash -r
+$ hash -r
 ```
 
 <!--
