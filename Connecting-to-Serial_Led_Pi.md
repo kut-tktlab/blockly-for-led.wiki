@@ -100,10 +100,9 @@ apt-getでインストールされる Node.js, npm はバージョンが古い�
 
 ```sh
 $ sudo npm install -g n   # nコマンドをインストール
-$ hash -r                 # シェルのコマンドテーブルを更新
 $ sudo n stable           # node.jsを最新安定版に更新
 $ sudo npm update -g npm  # npm自身を更新
-$ hash -r
+$ hash -r                 # シェルのコマンドテーブルを更新
 $ node -v                 # バージョン確認
 $ npm -v                  # バージョン確認
 ```
